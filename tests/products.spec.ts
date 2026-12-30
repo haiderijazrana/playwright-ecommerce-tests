@@ -8,13 +8,13 @@ test('all six products are listed @smoke', async ({ inventory }) => {
 test('products sort by price, low to high', async ({ inventory }) => {
   const before = await inventory.prices();
   await inventory.sortBy('lohi');
-  expect(await inventory.prices()).toEqual([...before].sort((a, b) => a - b));
+  await expect.poll(() => inventory.prices()).toEqual([...before].sort((a, b) => a - b));
 });
 
 test('products sort by price, high to low', async ({ inventory }) => {
   const before = await inventory.prices();
   await inventory.sortBy('hilo');
-  expect(await inventory.prices()).toEqual([...before].sort((a, b) => b - a));
+  await expect.poll(() => inventory.prices()).toEqual([...before].sort((a, b) => b - a));
 });
 
 test('products sort by name, Z to A', async ({ inventory }) => {

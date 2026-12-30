@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
 
@@ -13,6 +13,11 @@ export class InventoryPage {
     this.names = page.getByTestId('inventory-item-name');
     this.images = page.locator('img.inventory_item_img');
     this.cartBadge = page.getByTestId('shopping-cart-badge');
+  }
+
+  /** The URL changes before the products appear, so wait for the list itself. */
+  async waitUntilLoaded() {
+    await this.items.first().waitFor();
   }
 
   private item(name: string) {
@@ -37,11 +42,20 @@ export class InventoryPage {
   }
 
   async openCart() {
-    await this.page.getByTestId('shopping-cart-link').click();
+    await this.clickUntilVisible(this.page.getByTestId('shopping-cart-link'), this.page.getByTestId('checkout'));
   }
 
   async logout() {
-    await this.page.getByRole('button', { name: 'Open Menu' }).click();
-    await this.page.getByRole('button', { name: 'Logout' }).click();
+    const logout = this.page.getByRole('button', { name: 'Logout' });
+    await this.clickUntilVisible(this.page.getByRole('button', { name: 'Open Menu' }), logout);
+    await logout.click();
+  }
+
+  /** The header is drawn slightly before it reacts, so a very early click can be ignored (seen in WebKit). */
+  private async clickUntilVisible(target: Locator, result: Locator) {
+    await expect(async () => {
+      if (!(await result.isVisible())) await target.click({ timeout: 2000 });
+      await expect(result).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
   }
 }

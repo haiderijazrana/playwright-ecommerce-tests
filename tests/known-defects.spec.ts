@@ -8,7 +8,7 @@ import { InventoryPage } from '../pages/InventoryPage';
 test.describe('known defects for problem_user', () => {
   test.beforeEach(async ({ page, loginPage }) => {
     await loginPage.login(users.problem);
-    await page.waitForURL('**/inventory.html');
+    await new InventoryPage(page).waitUntilLoaded();
   });
 
   test('each product shows its own image', async ({ page }) => {
@@ -24,6 +24,6 @@ test.describe('known defects for problem_user', () => {
     const inventory = new InventoryPage(page);
     const before = await inventory.prices();
     await inventory.sortBy('lohi');
-    expect(await inventory.prices()).toEqual([...before].sort((a, b) => a - b));
+    await expect.poll(() => inventory.prices()).toEqual([...before].sort((a, b) => a - b));
   });
 });

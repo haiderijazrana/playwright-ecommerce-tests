@@ -31,6 +31,7 @@ npm run report        # open the last HTML report
 - **Page objects** in `pages/` hold the locators and actions. Tests hold the assertions.
 - **Fixtures** in `fixtures/test.ts` give each test a fresh, logged-in page, so tests can run in any order.
 - **Known defects** use `test.fail()`. They describe the correct behaviour, and the run goes red once the bug is fixed.
+- **Early clicks:** the site can ignore a click made right after the page appears. I found this in WebKit, so the menu and cart steps confirm the click worked and try again if not.
 - **On failure** the HTML report includes a screenshot and a trace.
 - **GitHub Actions** type-checks first, then runs the four browser setups in parallel.
 

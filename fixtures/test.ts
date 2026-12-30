@@ -22,8 +22,9 @@ export const test = base.extend<Fixtures>({
   },
   inventory: async ({ page, loginPage }, use) => {
     await loginPage.login(users.standard);
-    await page.waitForURL('**/inventory.html');
-    await use(new InventoryPage(page));
+    const inventory = new InventoryPage(page);
+    await inventory.waitUntilLoaded();
+    await use(inventory);
   },
 });
 
